@@ -1,132 +1,208 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>launcher.1</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <style>
+:root{--bg:#141826;--sf:#1d2336;--ln:#2b3350;--tx:#eef0f8;--mu:#8e96b5;--ac:#ffc247;--me:#34457f;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box}
-html,body{height:100%;margin:0;overflow:hidden}
-body{font-family:sans-serif;background:#111;color:#fff}
-.center{display:flex;justify-content:center;align-items:center;height:100%;text-align:center}
-.box{width:90%;max-width:360px}
-input,button{width:100%;padding:12px;margin:6px 0;border-radius:10px;border:0;font-size:16px}
-button{background:#4f8cff;color:#fff}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+#app{height:100%;max-width:520px;margin:auto;display:flex;flex-direction:column}
+.mid{flex:1;display:flex;align-items:center;justify-content:center;text-align:center}
+.box{width:88%;max-width:340px}
+.box input,.box .btn{width:100%;margin:6px 0}
 #msg{color:#ff7b7b;min-height:20px}
-#main{display:none;height:100vh;height:100dvh;flex-direction:column;max-width:600px;margin:auto}
-#top{display:flex;align-items:center;padding:8px;gap:8px;border-bottom:1px solid #333;position:relative;flex-shrink:0}
-#top input{margin:0;background:#222;color:#fff}
-#menuBtn{width:44px;background:none;font-size:22px;padding:6px;margin:0}
-#menu{display:none;position:absolute;right:8px;top:56px;background:#222;border-radius:10px;z-index:5}
-#menu div{padding:14px 20px}
+.bar{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid var(--ln);flex-shrink:0}
+.bar input{flex:1;min-width:0}
+input{background:var(--sf);border:1px solid var(--ln);color:var(--tx);border-radius:22px;padding:11px 16px;font-size:16px;outline:none}
+input:focus{border-color:var(--ac)}
+.ib{background:none;border:0;color:var(--tx);font-size:22px;width:40px;height:40px;border-radius:50%;cursor:pointer;flex-shrink:0}
+.ib:active{background:var(--sf)}
+.rel{position:relative}
+.bdg{position:absolute;top:2px;right:0;background:#ff5c7a;color:#fff;font-size:11px;min-width:17px;height:17px;border-radius:9px;display:grid;place-items:center;font-weight:700}
 #page{flex:1;min-height:0;overflow-y:auto}
-.row{display:flex;align-items:center;gap:12px;padding:12px 16px}
-.av{width:48px;height:48px;border-radius:50%;background:#333;flex-shrink:0;object-fit:cover}
-#nav{display:flex;border-top:1px solid #333;flex-shrink:0}
-#nav button{background:none;border-radius:0;margin:0;padding:16px;color:#aaa}
-#nav button.on{color:#4f8cff}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px}
-.grid div{background:#222;height:180px;border-radius:8px}
+.row{display:flex;align-items:center;gap:14px;padding:12px 16px;cursor:pointer}
+.row:active{background:var(--sf)}
+.av{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:19px;color:#141826;flex-shrink:0}
+.sub{color:var(--mu);font-size:14px}
+.ell{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fl{flex:1}.b{font-weight:600}.c{text-align:center}.cen{display:flex;justify-content:center}.ac{color:var(--ac)}
+.plus{font-size:24px;width:48px;text-align:center}
+.dot{width:13px;height:13px;border-radius:50%;background:#3ddc84;flex-shrink:0;animation:glow 1.4s ease-in-out infinite alternate}
+@keyframes glow{from{box-shadow:0 0 3px 1px rgba(61,220,132,.5)}to{box-shadow:0 0 13px 5px rgba(61,220,132,.95)}}
+@media (prefers-reduced-motion:reduce){.dot{animation:none;box-shadow:0 0 8px 3px rgba(61,220,132,.8)}}
+#nav{display:flex;border-top:1px solid var(--ln);flex-shrink:0}
+#nav button{flex:1;background:none;border:0;color:var(--mu);padding:10px 0 12px;font-size:12px;cursor:pointer}
+#nav button b{display:block;font-size:22px;font-weight:400}
+#nav button.on{color:var(--ac)}
+.msgs{padding:12px;display:flex;flex-direction:column;gap:6px}
+.m{max-width:78%;padding:9px 13px;border-radius:16px;background:var(--sf);align-self:flex-start;line-height:1.35;word-break:break-word}
+.m.me{background:var(--me);align-self:flex-end}
+.m small{display:block;color:var(--ac);font-size:12px;margin-bottom:2px}
+.m small.ed{display:inline;color:var(--mu)}
+.send{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--ln);flex-shrink:0}
+.send input{flex:1;min-width:0}
+.btn{background:var(--ac);color:#141826;border:0;border-radius:22px;padding:0 20px;font-weight:700;font-size:16px;cursor:pointer;height:44px}
+.btn.ghost{background:var(--sf);color:var(--tx)}
+.btn.sm{height:36px;padding:0 12px;font-size:14px}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center;z-index:9}
+.sheet{background:var(--sf);width:100%;max-width:520px;max-height:75%;overflow-y:auto;border-radius:18px 18px 0 0;padding:8px 0 20px}
+.sheet h4{margin:10px 18px;color:var(--mu);font-weight:500}
+.sheet .it{padding:15px 22px;font-size:17px;cursor:pointer}
+.sheet .it:active{background:var(--ln)}
+.sheet .pad{padding:8px 18px;display:flex;flex-direction:column;gap:12px}
+#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ac);color:#141826;padding:9px 16px;border-radius:20px;font-weight:600;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:20;max-width:90%;text-align:center}
 </style>
 </head>
 <body>
-<div class="center" id="auth"><div class="box" id="app">Loading...</div></div>
-<div id="main">
-  <div id="top">
-    <input id="search" placeholder="Search">
-    <button id="menuBtn">&#8942;</button>
-    <div id="menu"><div id="mg">New group</div><div id="mf">Add friend</div><div id="ml">Log out</div></div>
-  </div>
-  <div id="page"></div>
-  <div id="nav">
-    <button id="nh" class="on">Home</button>
-    <button id="np">Posts</button>
-    <button id="ny">You</button>
-  </div>
-</div>
+<div id="app"><div class="mid">Loading...</div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
-const sb = supabase.createClient("https://oklpheydspfwbjgfqrad.supabase.co","sb_publishable_dOS711DeP6EMAp6v344KBA_8X67lqXU");
-const $ = id => document.getElementById(id);
-const esc = s => String(s||"").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-let me = null;
+const sb=supabase.createClient("https://oklpheydspfwbjgfqrad.supabase.co","sb_publishable_dOS711DeP6EMAp6v344KBA_8X67lqXU");
+const $=s=>document.querySelector(s),A=$('#app');
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const cols=['#ffc247','#7fd8c8','#ff9aa8','#9db4ff','#c9a7ff','#a8e08a'];
+const colOf=n=>cols[[...String(n)].reduce((a,c)=>a+c.charCodeAt(0),0)%cols.length];
+const av=(n,big)=>`<div class="av" style="background:${colOf(n)}${big?';width:84px;height:84px;font-size:34px':''}">${esc((n||'?')[0]).toUpperCase()}</div>`;
+let me,chats=[],reqs=[],cur=null,view='home',tab='home',q='',ch=null;
 
-function show(w){
-  $("auth").style.display = w==="auth" ? "flex" : "none";
-  $("main").style.display = w==="main" ? "flex" : "none";
-}
-function avatar(url){
-  return url ? '<img class="av" src="'+esc(url)+'">' : '<div class="av"></div>';
-}
+function toast(t){let e=$('#toast');if(!e){e=document.createElement('div');e.id='toast';document.body.appendChild(e)}e.textContent=t;e.style.opacity=1;clearTimeout(e.t);e.t=setTimeout(()=>e.style.opacity=0,2200)}
+function closeOv(){document.querySelectorAll('.ov').forEach(o=>o.remove())}
+function sheet(title,items){closeOv();const o=document.createElement('div');o.className='ov';
+o.innerHTML=`<div class="sheet">${title?`<h4>${esc(title)}</h4>`:''}${items.map((x,i)=>`<div class="it" data-i="${i}">${esc(x[0])}</div>`).join('')}</div>`;
+o.onclick=e=>{if(e.target===o)closeOv();const it=e.target.closest('.it');if(it){const f=items[+it.dataset.i][1];closeOv();f()}};
+document.body.appendChild(o)}
+function ask(title,val,cb){closeOv();const o=document.createElement('div');o.className='ov';
+o.innerHTML=`<div class="sheet"><h4>${esc(title)}</h4><div class="pad"><input id="ai" value="${esc(val)}"><button class="btn" id="ok">Save</button><button class="btn ghost" id="no">Cancel</button></div></div>`;
+document.body.appendChild(o);const i=$('#ai');i.focus();
+$('#no').onclick=closeOv;$('#ok').onclick=()=>{const v=i.value.trim();if(v){closeOv();cb(v)}}}
 
-function showLogin(){
-  $("app").innerHTML = '<h1>launcher.1</h1><button id="g">Continue with Google</button>';
-  $("g").onclick = () => sb.auth.signInWithOAuth({
-    provider: "google",
-    options: { redirectTo: location.origin + location.pathname }
-  });
-}
+function login(){A.innerHTML='<div class="mid"><div class="box"><h1>launcher.1</h1><button class="btn" id="g">Continue with Google</button></div></div>';
+$('#g').onclick=()=>sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}})}
+function setup(u){A.innerHTML='<div class="mid"><div class="box"><h2>Create your account</h2><input id="h" placeholder="Handle (example: king_01)"><input id="n" placeholder="Your name"><button class="btn" id="s">Save</button><p id="msg"></p></div></div>';
+$('#s').onclick=async()=>{const h=$('#h').value.trim().toLowerCase(),n=$('#n').value.trim(),m=$('#msg');
+if(!/^[a-z0-9_]{3,20}$/.test(h)){m.textContent='Handle: 3-20 letters, numbers or _';return}
+if(!n){m.textContent='Enter your name';return}
+const {error}=await sb.from('profiles').insert({id:u.id,handle:h,name:n});
+if(error){m.textContent=error.code==='23505'?'This handle is taken':error.message;return}start()}}
 
-function showSetup(user){
-  $("app").innerHTML = '<h2>Create your account</h2><input id="h" placeholder="Handle (example: king_01)"><input id="n" placeholder="Your name"><button id="s">Save</button><div id="msg"></div>';
-  $("s").onclick = async () => {
-    const handle = $("h").value.trim().toLowerCase();
-    const name = $("n").value.trim();
-    const msg = $("msg");
-    if(!/^[a-z0-9_]{3,20}$/.test(handle)){ msg.textContent = "Handle: 3-20 letters, numbers or _"; return; }
-    if(!name){ msg.textContent = "Enter your name"; return; }
-    const { error } = await sb.from("profiles").insert({ id: user.id, handle: handle, name: name });
-    if(error){ msg.textContent = error.code === "23505" ? "This handle is taken" : error.message; return; }
-    start();
-  };
-}
+async function load(){
+const {data:m}=await sb.from('chat_members').select('role,chats(id,name,is_group)').eq('user_id',me.id);
+const rows=(m||[]).filter(x=>x.chats),ids=rows.map(x=>x.chats.id);
+let o=[],r=[],l=[];
+if(ids.length){const res=await Promise.all([
+sb.from('chat_members').select('chat_id,profiles(id,name,uid)').in('chat_id',ids).neq('user_id',me.id),
+sb.from('chat_reads').select('chat_id,last_read').eq('user_id',me.id),
+sb.from('messages').select('chat_id,sender_id,content,image_url,created_at').in('chat_id',ids).order('created_at',{ascending:false}).limit(300)]);
+o=res[0].data||[];r=res[1].data||[];l=res[2].data||[]}
+chats=rows.map(x=>{const c=x.chats,oth=o.find(z=>z.chat_id===c.id),last=l.find(z=>z.chat_id===c.id),rd=r.find(z=>z.chat_id===c.id),p=oth&&oth.profiles;
+return{id:c.id,group:c.is_group,admin:x.role==='admin',name:c.is_group?c.name:(p?p.name:'Friend'),uid:p?p.uid:null,pid:p?p.id:null,
+last:last?(last.image_url?'Photo':last.content):'',t:last?last.created_at:'',
+unread:!!last&&last.sender_id!==me.id&&(!rd||new Date(last.created_at)>new Date(rd.last_read))}});
+chats.sort((a,b)=>(b.t||'').localeCompare(a.t||''));
+const {data:rq}=await sb.from('friend_requests').select('id,from_id,from:profiles!from_id(name,uid)').eq('to_id',me.id);
+reqs=rq||[]}
 
-async function loadHome(){
-  const { data } = await sb.from("chat_members").select("chats(id,name,is_group,avatar_url)").eq("user_id", me.id);
-  const list = (data||[]).map(r => r.chats).filter(Boolean);
-  $("page").innerHTML = list.length
-    ? list.map(c => '<div class="row">'+avatar(c.avatar_url)+'<div>'+esc(c.name||"Chat")+'</div></div>').join("")
-    : '<p style="padding:20px;color:#aaa">No chats yet. Tap the three dots to add a friend or create a group.</p>';
-}
+function draw(){
+if(view==='chat')return drawChat();
+if(view==='settings')return drawSettings();
+A.innerHTML=(tab==='home'?`<div class="bar"><input id="s" placeholder="Search chats"><button class="ib rel" id="bl">&#128276;${reqs.length?`<span class="bdg">${reqs.length}</span>`:''}</button><button class="ib" id="mn">&#8942;</button></div>`:'')+'<div id="page"></div>'+
+`<div id="nav"><button data-t="home" class="${tab==='home'?'on':''}"><b>&#8962;</b>Home</button><button data-t="posts" class="${tab==='posts'?'on':''}"><b>&#9654;</b>Posts</button><button data-t="you" class="${tab==='you'?'on':''}"><b>&#9786;</b>You</button></div>`;
+document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;draw()});
+if(tab==='home'){const s=$('#s');s.value=q;s.oninput=()=>{q=s.value;list()};$('#mn').onclick=homeMenu;$('#bl').onclick=bell;list()}
+if(tab==='posts')$('#page').innerHTML='<p class="sub" style="padding:24px">Posts and communities are coming in the next update.</p>';
+if(tab==='you')$('#page').innerHTML=`<div class="row" style="cursor:default;padding:28px 16px">${av(me.name,1)}<div><h2 style="margin:0">${esc(me.name)}</h2><div class="sub">@${esc(me.handle)}</div><div class="sub">UID ${esc(me.uid)}</div></div></div>`}
 
-function loadYou(){
-  $("page").innerHTML =
-    '<div class="row" style="padding:24px 16px">'+avatar(me.avatar_url)+'<h2 style="margin:0">'+esc(me.name)+'</h2></div>'+
-    '<div style="padding:0 16px;color:#aaa">@'+esc(me.handle)+'</div>'+
-    '<div style="padding:16px;border-bottom:1px solid #333">Yours</div>'+
-    '<div class="grid"></div>';
-}
+function list(){const l=chats.filter(c=>c.name.toLowerCase().includes(q.toLowerCase()));
+$('#page').innerHTML=l.length?l.map(c=>`<div class="row" data-id="${c.id}">${av(c.name)}<div class="fl" style="min-width:0"><div>${esc(c.name)}</div><div class="sub ell">${c.group?'Group':'Friend'}${c.last?' &#183; '+esc(c.last):''}</div></div>${c.unread?'<span class="dot"></span>':''}</div>`).join(''):'<p class="sub" style="padding:24px">No chats yet. Tap the three dots to add a friend by UID or create a group.</p>';
+document.querySelectorAll('#page .row').forEach(r=>r.onclick=()=>{cur=chats.find(c=>c.id===r.dataset.id);view='chat';draw()})}
 
-async function tab(t){
-  ["nh","np","ny"].forEach(i => $(i).classList.remove("on"));
-  $("top").style.display = t==="home" ? "flex" : "none";
-  $("menu").style.display = "none";
-  if(t==="home"){ $("nh").classList.add("on"); await loadHome(); }
-  if(t==="posts"){ $("np").classList.add("on"); $("page").innerHTML = '<p style="padding:20px;color:#aaa">Posts will come here soon.</p>'; }
-  if(t==="you"){ $("ny").classList.add("on"); loadYou(); }
-}
+function homeMenu(){sheet('',[
+['New group',()=>ask('Group name','',async n=>{const {data:c,error}=await sb.from('chats').insert({name:n,is_group:true,created_by:me.id}).select().single();
+if(error)return toast(error.message);
+const e2=await sb.from('chat_members').insert({chat_id:c.id,user_id:me.id,role:'admin'});
+if(e2.error)return toast(e2.error.message);
+await load();cur=chats.find(x=>x.id===c.id);view='settings';draw();toast('Group created. Add members.')})],
+['Add friend by UID',()=>ask('Friend UID (5 digits)','',addFriend)],
+['Log out',async()=>{await sb.auth.signOut();me=null;start()}]])}
 
-$("nh").onclick = () => tab("home");
-$("np").onclick = () => tab("posts");
-$("ny").onclick = () => tab("you");
-$("menuBtn").onclick = () => { $("menu").style.display = $("menu").style.display==="block" ? "none" : "block"; };
-$("mg").onclick = () => { $("menu").style.display = "none"; alert("New group: coming in the next step"); };
-$("mf").onclick = () => { $("menu").style.display = "none"; alert("Add friend: coming in the next step"); };
-$("ml").onclick = async () => { $("menu").style.display = "none"; await sb.auth.signOut(); start(); };
-$("search").oninput = () => {
-  const q = $("search").value.toLowerCase();
-  document.querySelectorAll("#page .row").forEach(r => { r.style.display = r.textContent.toLowerCase().includes(q) ? "flex" : "none"; });
-};
+async function addFriend(u){
+if(!/^\d{5}$/.test(u))return toast('UID must be 5 digits');
+if(u===me.uid)return toast('That is your own UID');
+const {data:p}=await sb.from('profiles').select('id,name').eq('uid',u).maybeSingle();
+if(!p)return toast('No user with this UID');
+if(chats.some(c=>!c.group&&c.uid===u))return toast(p.name+' is already your friend');
+if(reqs.some(r=>r.from_id===p.id))return toast(p.name+' already sent you a request. Check the bell.');
+const {error}=await sb.from('friend_requests').insert({from_id:me.id,to_id:p.id});
+toast(error?(error.code==='23505'?'Request already sent':error.message):'Request sent to '+p.name)}
+
+async function accept(r){
+const {data:c,error}=await sb.from('chats').insert({is_group:false,created_by:me.id}).select().single();
+if(error)return toast(error.message);
+const e2=await sb.from('chat_members').insert([{chat_id:c.id,user_id:me.id},{chat_id:c.id,user_id:r.from_id}]);
+if(e2.error)return toast(e2.error.message);
+await sb.from('friend_requests').delete().eq('id',r.id);await load();toast('You are now friends')}
+
+function bell(){closeOv();const o=document.createElement('div');o.className='ov';
+o.innerHTML='<div class="sheet"><h4>Friend requests</h4><div id="rl"></div></div>';
+const paint=()=>{o.querySelector('#rl').innerHTML=reqs.length?reqs.map((r,i)=>`<div class="row" style="cursor:default;gap:10px">${av(r.from&&r.from.name)}<div class="fl" style="min-width:0"><div>${esc(r.from&&r.from.name)}</div><div class="sub">UID ${esc(r.from&&r.from.uid)}</div></div><button class="btn sm" data-a="${i}">Accept</button><button class="btn ghost sm" data-x="${i}">Decline</button></div>`).join(''):'<p class="sub" style="padding:8px 18px">No new requests.</p>';
+o.querySelectorAll('[data-a]').forEach(b=>b.onclick=async()=>{await accept(reqs[+b.dataset.a]);paint()});
+o.querySelectorAll('[data-x]').forEach(b=>b.onclick=async()=>{await sb.from('friend_requests').delete().eq('id',reqs[+b.dataset.x].id);await load();paint()})};
+o.onclick=e=>{if(e.target===o){closeOv();draw()}};document.body.appendChild(o);paint()}
+
+function drawChat(){
+A.innerHTML=`<div class="bar"><button class="ib" id="bk">&#8249;</button>${av(cur.name)}<div class="fl b">${esc(cur.name)}</div>${cur.group?'<button class="ib" id="dt">&#8942;</button>':''}</div><div id="page"><div class="msgs" id="ms"></div></div><div class="send"><input id="mi" placeholder="Message"><button class="btn" id="sd">Send</button></div>`;
+$('#bk').onclick=async()=>{view='home';await load();draw()};
+if(cur.group)$('#dt').onclick=()=>{view='settings';draw()};
+const go=async()=>{const i=$('#mi'),t=i.value.trim();if(!t)return;i.value='';
+const {error}=await sb.from('messages').insert({chat_id:cur.id,sender_id:me.id,content:t});if(error)toast(error.message);refreshMsgs()};
+$('#sd').onclick=go;$('#mi').onkeydown=e=>{if(e.key==='Enter')go()};
+refreshMsgs()}
+
+async function refreshMsgs(){
+const {data}=await sb.from('messages').select('id,sender_id,content,edited,profiles(name)').eq('chat_id',cur.id).order('created_at').limit(200);
+const b=$('#ms');if(!b||view!=='chat')return;
+const d=data||[];
+b.innerHTML=d.length?d.map(m=>{const mine=m.sender_id===me.id;return`<div class="m ${mine?'me':''}" data-i="${m.id}" data-t="${esc(m.content)}">${!mine&&cur.group?`<small>${esc(m.profiles&&m.profiles.name)}</small>`:''}${esc(m.content)}${m.edited?' <small class="ed">edited</small>':''}</div>`}).join(''):'<p class="sub c" style="padding:30px">No messages yet. Say hello.</p>';
+$('#page').scrollTop=1e6;
+b.querySelectorAll('.m.me').forEach(e=>e.onclick=()=>sheet('Your message',[
+['Edit message',()=>ask('Edit message',e.dataset.t,async n=>{await sb.from('messages').update({content:n,edited:true}).eq('id',e.dataset.i);refreshMsgs()})],
+['Delete message',async()=>{await sb.from('messages').delete().eq('id',e.dataset.i);refreshMsgs()}]]));
+await sb.from('chat_reads').upsert({chat_id:cur.id,user_id:me.id,last_read:new Date().toISOString()})}
+
+async function drawSettings(){
+A.innerHTML=`<div class="bar"><button class="ib" id="bk">&#8249;</button><div class="fl b">Group settings</div>${cur.admin?'<button class="ib" id="ed">&#8942;</button>':''}</div><div id="page"><div class="c" style="padding:22px 0 8px"><div class="cen">${av(cur.name,1)}</div><h2 style="margin:12px 0 2px">${esc(cur.name)}</h2><div class="sub" id="cnt"></div></div><div id="mm"></div>${cur.admin?'<div class="row ac" id="am"><b class="plus">+</b>Add member</div>':''}<div class="row" id="lv" style="color:#ff7b7b">Leave group</div></div>`;
+$('#bk').onclick=()=>{view='chat';draw()};
+const {data}=await sb.from('chat_members').select('user_id,role,profiles(name,uid)').eq('chat_id',cur.id);
+const mem=data||[];
+$('#cnt').textContent=mem.length+' members';
+$('#mm').innerHTML=mem.map(m=>`<div class="row" style="cursor:default">${av(m.profiles&&m.profiles.name)}<div class="fl">${esc(m.profiles&&m.profiles.name)}${m.role==='admin'?' <span class="sub">admin</span>':''}</div>${cur.admin&&m.user_id!==me.id?`<button class="ib" data-u="${m.user_id}">&#8942;</button>`:''}</div>`).join('');
+const again=async()=>{await load();drawSettings()};
+$('#lv').onclick=async()=>{if(cur.admin&&mem.length>1)return toast('Transfer admin to someone before you leave');
+await sb.from('chat_members').delete().eq('chat_id',cur.id).eq('user_id',me.id);view='home';await load();draw()};
+if(!cur.admin)return;
+$('#ed').onclick=()=>sheet('Group',[['Edit name',()=>ask('Group name',cur.name,async n=>{const {error}=await sb.from('chats').update({name:n}).eq('id',cur.id);if(error)return toast(error.message);cur.name=n;again()})]]);
+const add=async uid=>{const {error}=await sb.from('chat_members').insert({chat_id:cur.id,user_id:uid});toast(error?(error.code==='23505'?'Already in the group':error.message):'Member added');again()};
+$('#am').onclick=()=>sheet('Add member',[
+['From my friends',()=>{const f=chats.filter(c=>!c.group&&c.pid&&!mem.some(m=>m.user_id===c.pid));
+f.length?sheet('Your friends',f.map(c=>[c.name,()=>add(c.pid)])):toast('No friends left to add')}],
+['By UID',()=>ask('Member UID (5 digits)','',async u=>{if(!/^\d{5}$/.test(u))return toast('UID must be 5 digits');
+const {data:p}=await sb.from('profiles').select('id').eq('uid',u).maybeSingle();if(!p)return toast('No user with this UID');add(p.id)})]]);
+document.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{const uid=b.dataset.u;sheet('Member',[
+['Remove from group',async()=>{await sb.from('chat_members').delete().eq('chat_id',cur.id).eq('user_id',uid);again()}],
+['Transfer admin',async()=>{await sb.from('chat_members').update({role:'admin'}).eq('chat_id',cur.id).eq('user_id',uid);
+await sb.from('chat_members').update({role:'member'}).eq('chat_id',cur.id).eq('user_id',me.id);cur.admin=false;again()}]])})}
+
+function listen(){if(ch)return;ch=sb.channel('live').on('postgres_changes',{event:'*',schema:'public',table:'messages'},async()=>{
+if(view==='chat')refreshMsgs();else{await load();if(view==='home'&&tab==='home')list()}}).subscribe()}
 
 async function start(){
-  const { data: { session } } = await sb.auth.getSession();
-  if(!session){ show("auth"); showLogin(); return; }
-  const { data: p } = await sb.from("profiles").select("*").eq("id", session.user.id).maybeSingle();
-  if(!p){ show("auth"); showSetup(session.user); return; }
-  me = p;
-  show("main");
-  tab("home");
-}
+const {data:{session}}=await sb.auth.getSession();
+if(!session){view='home';return login()}
+const {data:p}=await sb.from('profiles').select('*').eq('id',session.user.id).maybeSingle();
+if(!p)return setup(session.user);
+me=p;view='home';tab='home';await load();draw();listen()}
 start();
 </script>
 </body>
