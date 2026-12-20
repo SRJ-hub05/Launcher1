@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>launcher.1</title>
+<style>
+body{font-family:sans-serif;background:#111;color:#fff;margin:0;display:flex;justify-content:center;align-items:center;min-height:100vh}
+.box{width:90%;max-width:360px;text-align:center}
+input,button{width:100%;padding:12px;margin:6px 0;border-radius:10px;border:0;font-size:16px;box-sizing:border-box}
+button{background:#4f8cff;color:#fff}
+#msg{color:#ff7b7b;min-height:20px}
+</style>
+</head>
+<body>
+<div class="box" id="app">Loading...</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+const sb = supabase.createClient("https://oklpheydspfwbjgfqrad.supabase.co","sb_publishable_dOS711DeP6EMAp6v344KBA_8X67lqXU");
+const app = document.getElementById("app");
+
+function showLogin(){
+  app.innerHTML = '<h1>launcher.1</h1><button id="g">Continue with Google</button>';
+  document.getElementById("g").onclick = () => sb.auth.signInWithOAuth({
+    provider: "google",
+    options: { redirectTo: location.origin + location.pathname }
+  });
+}
+
+function showSetup(user){
+  app.innerHTML = '<h2>Create your account</h2><input id="h" placeholder="Handle (example: king_01)"><input id="n" placeholder="Your name"><button id="s">Save</button><div id="msg"></div>';
+  document.getElementById("s").onclick = async () => {
+    const handle = document.getElementById("h").value.trim().toLowerCase();
+    const name = document.getElementById("n").value.trim();
+    const msg = document.getElementById("msg");
+    if(!/^[a-z0-9_]{3,20}$/.test(handle)){ msg.textContent = "Handle: 3-20 letters, numbers or _"; return; }
+    if(!name){ msg.textContent = "Enter your name"; return; }
+    const { error } = await sb.from("profiles").insert({ id: user.id, handle: handle, name: name });
+    if(error){ msg.textContent = error.code === "23505" ? "This handle is taken" : error.message; return; }
+    start();
+  };
+}
+
+function showHome(p){
+  app.innerHTML = '<h2 id="w"></h2><p id="hd"></p><button id="o">Log out</button>';
+  document.getElementById("w").textContent = "Welcome, " + p.name;
+  document.getElementById("hd").textContent = "@" + p.handle;
+  document.getElementById("o").onclick = async () => { await sb.auth.signOut(); start(); };
+}
+
+async function start(){
+  const { data: { session } } = await sb.auth.getSession();
+  if(!session){ showLogin(); return; }
+  const { data: p } = await sb.from("profiles").select("*").eq("id", session.user.id).maybeSingle();
+  if(!p){ showSetup(session.user); return; }
+  showHome(p);
+}
+start();
+</script>
+</body>
+</html>u
