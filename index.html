@@ -5,34 +5,73 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>launcher.1</title>
 <style>
-body{font-family:sans-serif;background:#111;color:#fff;margin:0;display:flex;justify-content:center;align-items:center;min-height:100vh}
-.box{width:90%;max-width:360px;text-align:center}
-input,button{width:100%;padding:12px;margin:6px 0;border-radius:10px;border:0;font-size:16px;box-sizing:border-box}
+*{box-sizing:border-box}
+body{font-family:sans-serif;background:#111;color:#fff;margin:0}
+.center{display:flex;justify-content:center;align-items:center;min-height:100vh;text-align:center}
+.box{width:90%;max-width:360px}
+input,button{width:100%;padding:12px;margin:6px 0;border-radius:10px;border:0;font-size:16px}
 button{background:#4f8cff;color:#fff}
 #msg{color:#ff7b7b;min-height:20px}
+#main{display:none;height:100vh;flex-direction:column;max-width:600px;margin:auto}
+#top{display:flex;align-items:center;padding:8px;gap:8px;border-bottom:1px solid #333;position:relative}
+#top input{margin:0;background:#222;color:#fff}
+#menuBtn{width:44px;background:none;font-size:22px;padding:6px;margin:0}
+#menu{display:none;position:absolute;right:8px;top:56px;background:#222;border-radius:10px;z-index:5}
+#menu div{padding:14px 20px}
+#page{flex:1;overflow:auto}
+.row{display:flex;align-items:center;gap:12px;padding:12px 16px}
+.av{width:48px;height:48px;border-radius:50%;background:#333;flex-shrink:0;object-fit:cover}
+#nav{display:flex;border-top:1px solid #333}
+#nav button{background:none;border-radius:0;margin:0;padding:16px;color:#aaa}
+#nav button.on{color:#4f8cff}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px}
+.grid div{background:#222;height:180px;border-radius:8px}
 </style>
 </head>
 <body>
-<div class="box" id="app">Loading...</div>
+<div class="center" id="auth"><div class="box" id="app">Loading...</div></div>
+<div id="main">
+  <div id="top">
+    <input id="search" placeholder="Search">
+    <button id="menuBtn">&#8942;</button>
+    <div id="menu"><div id="mg">New group</div><div id="mf">Add friend</div></div>
+  </div>
+  <div id="page"></div>
+  <div id="nav">
+    <button id="nh" class="on">Home</button>
+    <button id="np">Posts</button>
+    <button id="ny">You</button>
+  </div>
+</div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
 const sb = supabase.createClient("https://oklpheydspfwbjgfqrad.supabase.co","sb_publishable_dOS711DeP6EMAp6v344KBA_8X67lqXU");
-const app = document.getElementById("app");
+const $ = id => document.getElementById(id);
+const esc = s => String(s||"").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let me = null;
+
+function show(w){
+  $("auth").style.display = w==="auth" ? "flex" : "none";
+  $("main").style.display = w==="main" ? "flex" : "none";
+}
+function avatar(url){
+  return url ? '<img class="av" src="'+esc(url)+'">' : '<div class="av"></div>';
+}
 
 function showLogin(){
-  app.innerHTML = '<h1>launcher.1</h1><button id="g">Continue with Google</button>';
-  document.getElementById("g").onclick = () => sb.auth.signInWithOAuth({
+  $("app").innerHTML = '<h1>launcher.1</h1><button id="g">Continue with Google</button>';
+  $("g").onclick = () => sb.auth.signInWithOAuth({
     provider: "google",
     options: { redirectTo: location.origin + location.pathname }
   });
 }
 
 function showSetup(user){
-  app.innerHTML = '<h2>Create your account</h2><input id="h" placeholder="Handle (example: king_01)"><input id="n" placeholder="Your name"><button id="s">Save</button><div id="msg"></div>';
-  document.getElementById("s").onclick = async () => {
-    const handle = document.getElementById("h").value.trim().toLowerCase();
-    const name = document.getElementById("n").value.trim();
-    const msg = document.getElementById("msg");
+  $("app").innerHTML = '<h2>Create your account</h2><input id="h" placeholder="Handle (example: king_01)"><input id="n" placeholder="Your name"><button id="s">Save</button><div id="msg"></div>';
+  $("s").onclick = async () => {
+    const handle = $("h").value.trim().toLowerCase();
+    const name = $("n").value.trim();
+    const msg = $("msg");
     if(!/^[a-z0-9_]{3,20}$/.test(handle)){ msg.textContent = "Handle: 3-20 letters, numbers or _"; return; }
     if(!name){ msg.textContent = "Enter your name"; return; }
     const { error } = await sb.from("profiles").insert({ id: user.id, handle: handle, name: name });
@@ -41,21 +80,54 @@ function showSetup(user){
   };
 }
 
-function showHome(p){
-  app.innerHTML = '<h2 id="w"></h2><p id="hd"></p><button id="o">Log out</button>';
-  document.getElementById("w").textContent = "Welcome, " + p.name;
-  document.getElementById("hd").textContent = "@" + p.handle;
-  document.getElementById("o").onclick = async () => { await sb.auth.signOut(); start(); };
+async function loadHome(){
+  const { data } = await sb.from("chat_members").select("chats(id,name,is_group,avatar_url)").eq("user_id", me.id);
+  const list = (data||[]).map(r => r.chats).filter(Boolean);
+  $("page").innerHTML = list.length
+    ? list.map(c => '<div class="row">'+avatar(c.avatar_url)+'<div>'+esc(c.name||"Chat")+'</div></div>').join("")
+    : '<p style="padding:20px;color:#aaa">No chats yet. Tap the three dots to add a friend or create a group.</p>';
 }
+
+function loadYou(){
+  $("page").innerHTML =
+    '<div class="row" style="padding:24px 16px">'+avatar(me.avatar_url)+'<h2 style="margin:0">'+esc(me.name)+'</h2></div>'+
+    '<div style="padding:0 16px;color:#aaa">@'+esc(me.handle)+'</div>'+
+    '<div style="padding:16px;border-bottom:1px solid #333">Yours</div>'+
+    '<div class="grid"></div>'+
+    '<div style="padding:16px"><button id="lo">Log out</button></div>';
+  $("lo").onclick = async () => { await sb.auth.signOut(); start(); };
+}
+
+async function tab(t){
+  ["nh","np","ny"].forEach(i => $(i).classList.remove("on"));
+  $("top").style.display = t==="home" ? "flex" : "none";
+  $("menu").style.display = "none";
+  if(t==="home"){ $("nh").classList.add("on"); await loadHome(); }
+  if(t==="posts"){ $("np").classList.add("on"); $("page").innerHTML = '<p style="padding:20px;color:#aaa">Posts will come here soon.</p>'; }
+  if(t==="you"){ $("ny").classList.add("on"); loadYou(); }
+}
+
+$("nh").onclick = () => tab("home");
+$("np").onclick = () => tab("posts");
+$("ny").onclick = () => tab("you");
+$("menuBtn").onclick = () => { $("menu").style.display = $("menu").style.display==="block" ? "none" : "block"; };
+$("mg").onclick = () => { $("menu").style.display = "none"; alert("New group: coming in the next step"); };
+$("mf").onclick = () => { $("menu").style.display = "none"; alert("Add friend: coming in the next step"); };
+$("search").oninput = () => {
+  const q = $("search").value.toLowerCase();
+  document.querySelectorAll("#page .row").forEach(r => { r.style.display = r.textContent.toLowerCase().includes(q) ? "flex" : "none"; });
+};
 
 async function start(){
   const { data: { session } } = await sb.auth.getSession();
-  if(!session){ showLogin(); return; }
+  if(!session){ show("auth"); showLogin(); return; }
   const { data: p } = await sb.from("profiles").select("*").eq("id", session.user.id).maybeSingle();
-  if(!p){ showSetup(session.user); return; }
-  showHome(p);
+  if(!p){ show("auth"); showSetup(session.user); return; }
+  me = p;
+  show("main");
+  tab("home");
 }
 start();
 </script>
 </body>
-</html>u
+</html>
